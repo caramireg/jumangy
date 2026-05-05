@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reto 1: El Portal del Tiempo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+        .neon-border {
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.5), inset 0 0 10px rgba(56, 189, 248, 0.2);
+            border: 1px solid #38bdf8;
+        }
+        .neon-text {
+            text-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
+        }
+        
+        /* Drag and Drop Styles */
+        .drop-zone {
+            min-height: 200px;
+            border: 2px dashed #475569;
+            transition: all 0.3s ease;
+        }
+        .drop-zone.drag-over {
+            background-color: rgba(56, 189, 248, 0.1);
+            border-color: #38bdf8;
+        }
+        .drag-item {
+            cursor: grab;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .drag-item:active {
+            cursor: grabbing;
+            transform: scale(0.95);
+        }
+        .drag-item.dragging {
+            opacity: 0.5;
+        }
+
+        /* Modal Animation */
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+            to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+        .modal-anim {
+            animation: fadeInScale 0.4s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center py-8 px-4 relative">
+
+    <!-- Header / Narrativa -->
+    <div class="max-w-4xl w-full text-center mb-8">
+        <h1 class="text-4xl md:text-5xl font-bold text-sky-400 neon-text mb-4">RETO 1: EL PORTAL DEL TIEMPO</h1>
+        <div class="bg-slate-800/80 p-6 rounded-lg neon-border relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-2 h-full bg-sky-500"></div>
+            <p class="text-lg md:text-xl text-slate-300">
+                <span class="text-sky-400 font-bold">Aspirante a Guardián:</span> Para entrar a la <span class="font-orbitron text-amber-400">Academia Makers</span>, primero debes entender el pasado y el presente. Separa las tácticas antiguas de las nuevas armas digitales. ¡El tiempo corre!
+            </p>
+        </div>
+    </div>
+
+    <!-- Main Game Area -->
+    <div class="max-w-5xl w-full grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <!-- Source Box (Archivos sin clasificar) -->
+        <div class="col-span-1 md:col-span-3 bg-slate-800 p-4 rounded-xl border border-slate-700">
+            <h2 class="text-center font-orbitron text-slate-400 mb-4 tracking-widest text-sm">--- ARCHIVOS DESENCRIPTADOS ---</h2>
+            <div id="source-zone" class="flex flex-wrap justify-center gap-3 drop-zone rounded-lg p-4" ondrop="drop(event)" ondragover="allowDrop(event)">
+                <!-- Items are generated here via JS -->
+            </div>
+        </div>
+
+        <!-- Target Zones -->
+        <div class="col-span-1 md:col-span-1 md:col-start-1 bg-amber-950/30 p-4 rounded-xl border border-amber-700/50">
+            <h2 class="text-center font-orbitron text-amber-500 mb-4 flex items-center justify-center gap-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                MARKETING TRADICIONAL
+            </h2>
+            <div id="zone-tradicional" class="flex flex-col gap-3 drop-zone rounded-lg p-4 h-full" ondrop="drop(event)" ondragover="allowDrop(event)">
+            </div>
+        </div>
+
+        <div class="col-span-1 md:col-span-1 md:col-start-3 bg-sky-950/30 p-4 rounded-xl border border-sky-700/50">
+            <h2 class="text-center font-orbitron text-sky-400 mb-4 flex items-center justify-center gap-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
+                MARKETING DIGITAL
+            </h2>
+            <div id="zone-digital" class="flex flex-col gap-3 drop-zone rounded-lg p-4 h-full" ondrop="drop(event)" ondragover="allowDrop(event)">
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Button -->
+    <div class="mt-8">
+        <button onclick="verificarReto()" class="font-orbitron px-8 py-3 bg-sky-600 hover:bg-sky-500 text-white rounded font-bold tracking-widest transition-all duration-300 hover:shadow-[0_0_15px_rgba(56,189,248,0.8)] border border-sky-400 active:scale-95">
+            INICIAR SECUENCIA DE VERIFICACIÓN
+        </button>
+    </div>
+
+    <!-- Modal Success / Error (Hidden by default) -->
+    <div id="modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50">
+        <div id="modal-content" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-slate-800 p-8 rounded-2xl border-2 max-w-md w-[90%] text-center shadow-2xl">
+            <div id="modal-icon" class="text-6xl mb-4"></div>
+            <h2 id="modal-title" class="text-3xl font-orbitron font-bold mb-4"></h2>
+            <p id="modal-text" class="text-xl text-slate-300 mb-6"></p>
+            <div id="secret-code-container" class="hidden mb-6">
+                <p class="text-sm text-slate-400 mb-2 uppercase tracking-widest">Código Desbloqueado</p>
+                <div class="text-5xl font-orbitron font-bold text-amber-400 bg-amber-900/30 py-3 rounded-lg border border-amber-500/50 inline-block px-8">
+                    4
+                </div>
+            </div>
+            <button onclick="cerrarModal()" class="px-6 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded font-bold transition-colors">
+                Cerrar
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Data for the items
+        const itemsData = [
+            { id: "item-1", text: "Anuncio en el periódico local", type: "tradicional" },
+            { id: "item-2", text: "Campaña de Email Marketing", type: "digital" },
+            { id: "item-3", text: "Entrega de volantes en la calle", type: "tradicional" },
+            { id: "item-4", text: "Publicación interactiva en Instagram", type: "digital" },
+            { id: "item-5", text: "Cuña en la radio de la ciudad", type: "tradicional" },
+            { id: "item-6", text: "Optimización de un Sitio Web (SEO)", type: "digital" }
+        ];
+
+        // Shuffle array function for randomness
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Initialize the game board
+        function initGame() {
+            const sourceZone = document.getElementById('source-zone');
+            sourceZone.innerHTML = '';
+            
+            const shuffledItems = shuffle([...itemsData]);
+            
+            shuffledItems.forEach(item => {
+                const div = document.createElement('div');
+                div.id = item.id;
+                div.className = 'drag-item bg-slate-700 text-slate-200 px-4 py-3 rounded border border-slate-600 hover:border-sky-400 hover:bg-slate-600 flex-grow text-center shadow-lg';
+                div.draggable = true;
+                div.dataset.type = item.type;
+                div.ondragstart = drag;
+                div.ondragend = dragEnd;
+                div.innerText = item.text;
+                sourceZone.appendChild(div);
+            });
+        }
+
+        // --- Drag and Drop Logic ---
+        function drag(ev) {
+            ev.dataTransfer.setData("text", ev.target.id);
+            ev.target.classList.add('opacity-50');
+        }
+
+        function dragEnd(ev) {
+            ev.target.classList.remove('opacity-50');
+            // Remove drag-over styling from all zones
+            document.querySelectorAll('.drop-zone').forEach(zone => {
+                zone.classList.remove('drag-over');
+            });
+        }
+
+        function allowDrop(ev) {
+            ev.preventDefault();
+            // Add visual cue
+            if(ev.target.classList.contains('drop-zone')) {
+                ev.target.classList.add('drag-over');
+            } else if (ev.target.closest('.drop-zone')) {
+                 ev.target.closest('.drop-zone').classList.add('drag-over');
+            }
+        }
+
+        function drop(ev) {
+            ev.preventDefault();
+            const data = ev.dataTransfer.getData("text");
+            const draggedElement = document.getElementById(data);
+            
+            // Find the closest drop-zone
+            let targetZone = ev.target;
+            if (!targetZone.classList.contains('drop-zone')) {
+                targetZone = targetZone.closest('.drop-zone');
+            }
+
+            if (targetZone && draggedElement) {
+                targetZone.classList.remove('drag-over');
+                targetZone.appendChild(draggedElement);
+                
+                // Adjust styles based on where it dropped to look better in columns vs flex-wrap
+                if(targetZone.id === 'source-zone') {
+                    draggedElement.classList.add('flex-grow');
+                } else {
+                    draggedElement.classList.remove('flex-grow');
+                }
+            }
+        }
+
+        // Handle dragleave to remove visual cue
+        document.querySelectorAll('.drop-zone').forEach(zone => {
+            zone.addEventListener('dragleave', (ev) => {
+                zone.classList.remove('drag-over');
+            });
+        });
+
+        // --- Verification Logic ---
+        function verificarReto() {
+            const sourceZone = document.getElementById('source-zone');
+            const zoneTradicional = document.getElementById('zone-tradicional');
+            const zoneDigital = document.getElementById('zone-digital');
+            
+            // Check if all items are sorted
+            if (sourceZone.children.length > 0) {
+                mostrarModal('error', 'ARCHIVOS INCOMPLETOS', 'Aún quedan archivos en la zona de encriptación. Debes clasificar todos los elementos.');
+                return;
+            }
+
+            let errores = 0;
+
+            // Check Tradicional Zone
+            Array.from(zoneTradicional.children).forEach(item => {
+                if (item.dataset.type !== 'tradicional') errores++;
+            });
+
+            // Check Digital Zone
+            Array.from(zoneDigital.children).forEach(item => {
+                if (item.dataset.type !== 'digital') errores++;
+            });
+
+            if (errores === 0) {
+                mostrarModal('success', '¡SISTEMA HACKEADO!', '¡Excelente Guardián! Has demostrado comprender la evolución del marketing. Tu primer número secreto ha sido revelado.');
+            } else {
+                mostrarModal('error', 'SECUENCIA INCORRECTA', `Se han detectado ${errores} anomalías en tu clasificación. Revisa tus archivos e inténtalo de nuevo.`);
+            }
+        }
+
+        // --- Modal Logic ---
+        function mostrarModal(tipo, titulo, texto) {
+            const modal = document.getElementById('modal');
+            const modalContent = document.getElementById('modal-content');
+            const modalIcon = document.getElementById('modal-icon');
+            const modalTitle = document.getElementById('modal-title');
+            const modalText = document.getElementById('modal-text');
+            const secretContainer = document.getElementById('secret-code-container');
+
+            modalTitle.innerText = titulo;
+            modalText.innerText = texto;
+
+            // Reset classes
+            modalContent.className = 'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-slate-800 p-8 rounded-2xl border-2 max-w-md w-[90%] text-center shadow-2xl modal-anim';
+
+            if (tipo === 'success') {
+                modalContent.classList.add('border-emerald-500', 'shadow-[0_0_30px_rgba(16,185,129,0.3)]');
+                modalTitle.classList.add('text-emerald-400');
+                modalTitle.classList.remove('text-rose-500');
+                modalIcon.innerHTML = '✅';
+                secretContainer.classList.remove('hidden');
+            } else {
+                modalContent.classList.add('border-rose-500', 'shadow-[0_0_30px_rgba(244,63,94,0.3)]');
+                modalTitle.classList.add('text-rose-500');
+                modalTitle.classList.remove('text-emerald-400');
+                modalIcon.innerHTML = '⚠️';
+                secretContainer.classList.add('hidden');
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function cerrarModal() {
+            document.getElementById('modal').classList.add('hidden');
+        }
+
+        // Initialize on load
+        window.onload = initGame;
+    </script>
+</body>
+</html>
